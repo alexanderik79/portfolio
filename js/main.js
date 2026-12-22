@@ -180,7 +180,7 @@ function start(){
 }
 // Где стоит шар: на широком экране справа, на телефоне сверху
 function ballBox(w,h){
-  return w>760?{x:w*.68,y:h*.5,r:Math.min(h*.32,w*.24)}:{x:w*.5,y:h*.33,r:Math.min(w*.38,h*.22)};
+  return w>760?{x:w*.68,y:h*.5,r:Math.min(h*.32,w*.24)}:{x:w*.5,y:h*.48,r:Math.min(w*.38,h*.22)};
 }
 function scrollP(){const h=$('hero').offsetHeight-innerHeight*.2;return Math.max(0,Math.min(1,scrollY/h))}
 function who(p){const o=Math.max(0,1-p*4);$('who').style.opacity=o;$('who').style.transform=calm?'':`translateY(${-p*160}px)`}
