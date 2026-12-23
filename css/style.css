@@ -10,7 +10,7 @@ h1,h2{font-weight:700;line-height:1.05;letter-spacing:-.05em;text-wrap:balance}
 h1{font-size:clamp(46px,6.6vw,106px);line-height:.95}h2{font-size:clamp(32px,4.8vw,64px)}
 .in{width:min(1240px,100% - 40px);margin-inline:auto}
 /* Звёзды из цифр (js/stars.js) летят над цветным фоном, но позади содержимого */
-#stars{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#stars,#name{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #work>.in,.case>*,#contact>.in{position:relative;z-index:2}
 #hero{height:205vh;position:relative;z-index:2}
 #pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-block:20px 5vh}
@@ -22,6 +22,7 @@ nav a{text-decoration:none;font-weight:500;padding-block:10px}nav a:hover{text-d
 #lang button:hover{opacity:1}
 #lang button[aria-pressed="true"]{background:#f3eeec;color:#000;opacity:1}
 #who{display:grid;gap:12px;text-shadow:0 0 24px #000}
+#who h1,#who p{transition:color .35s}#who.fly h1,#who.fly p{color:transparent;transition:none}
 #who p{max-width:30ch;font-size:clamp(18px,1.7vw,23px);line-height:1.35}
 
 /* Скилы: фон прозрачный, чтобы песок было видно за заголовком */
