@@ -156,7 +156,7 @@ void main(){
   gl_FragColor=vec4(mix(vec3(.10,.16,.42),vec3(.32,.17,.20),.5+.4*vU.x)*g*${n(HALO)}*a,1.);
 }`;
 
-Promise.race([document.fonts.load(FONT,'abc{}'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(start);
+codeFonts.then(start);
 
 // Раскладка: строки кода идут по широтам шара, начала строк лежат на спиральных рукавах
 function sphere(){
@@ -231,6 +231,7 @@ function start(){
     const goal=scrollP();
     // Если листают раньше времени, туча собирается быстрее
     if(clock<END)clock+=dt*(goal>.02?6:1);
+    window.ballClock=clock;
     p+=(goal-p)*(1-Math.exp(-dt*9));if(Math.abs(goal-p)<.0004)p=goal;
     who(p);
     if(p>=1){if(shown){gl.clear(gl.COLOR_BUFFER_BIT);shown=false}return}

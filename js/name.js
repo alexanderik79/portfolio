@@ -71,6 +71,8 @@ function scatter(q){
   }
 }
 
+// Шар (main.js) ждёт те же шрифты, чтобы имя и шар начинали вместе
+window.codeFonts=Promise.race([Promise.all([400,500,700].map(w=>document.fonts.load(w+' 20px "JetBrains Mono"'))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   who.classList.add('fly');
   const finish=()=>{done=true;who.classList.remove('fly');wipe()};
@@ -80,15 +82,16 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
     who.style.opacity=Math.max(0,1-q/.1);
     if(q>0&&q<1)scatter(q);else wipe();
   };
-  Promise.race([Promise.all([400,500,700].map(w=>document.fonts.load(w+' 20px "JetBrains Mono"'))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{
+  codeFonts.then(()=>{
     measure();
     let bw=who.offsetWidth,bh=innerWidth;
     addEventListener('resize',()=>{if(who.offsetWidth!==bw||innerWidth!==bh||cv.clientHeight!==H){bw=who.offsetWidth;bh=innerWidth;measure()}});
     if(scrollY>innerHeight*.04)return finish();
     let t=0,last=0;
     requestAnimationFrame(function step(now){
-      // Если листают раньше времени, имя собирается быстрее
+      // Часы общие с шаром; свои нужны, только если шара нет. Если листают раньше времени, имя собирается быстрее
       t+=last?Math.min(.1,(now-last)/1000)*(scrollY>innerHeight*.04?6:1):0;last=now;
+      if(window.ballClock!==undefined)t=ballClock;
       if(t>=T0+SPREAD)who.classList.remove('fly');
       if(t>=T0+SPREAD+SOLID)return finish();
       gather(t);requestAnimationFrame(step);
