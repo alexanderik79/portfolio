@@ -55,8 +55,8 @@ nav a{text-decoration:none;font-weight:500;padding-block:10px}nav a:hover{text-d
 .stack{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
 .stack li{padding:5px 10px;border-radius:8px;background:#ffffff1f;font-size:13px;line-height:1.35;letter-spacing:-.02em}
 .wide .stack{justify-content:center;max-width:720px}
-/* Туча символов над описанием (js/text.js): пока она летит, сам текст прозрачный */
-.case{position:relative}.cloud{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+/* Символы, летящие в описание (js/text.js): пока они летят, сам текст прозрачный */
+.cloud{position:absolute;left:0;width:100%;z-index:3;pointer-events:none}
 .swarm p,.swarm p *,.swarm .role::before,.swarm .stack li{color:transparent!important}.swarm .stack li{background:none}
 .landed .stack li{transition:background .5s}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}

@@ -16,6 +16,7 @@ const SPIN=.55;     // скорость вращения тучи
 const TURN=.07;     // скорость вращения всего шара
 const MOUSE=.7;     // насколько шар поворачивается за мышкой
 const HALO=.55;     // сила свечения за шаром
+const NAME=[.62,.82];// когда при прокрутке гаснет имя: от и до (0 — начало, 1 — конец первого экрана)
 // Строки кода, которые бегут по шару: Java, HTML, JavaScript, CSS, SQL
 const LINES=[
   '@RestController public class OrderController {',
@@ -250,7 +251,8 @@ function ballBox(w,h){
   return w>760?{x:w*.68,y:h*.5,r:Math.min(h*.32,w*.24)}:{x:w*.5,y:h*.48,r:Math.min(w*.38,h*.22)};
 }
 function scrollP(){const h=$('hero').offsetHeight-innerHeight*.2;return Math.max(0,Math.min(1,scrollY/h))}
-function who(p){const o=Math.max(0,1-p*4);$('who').style.opacity=o;$('who').style.transform=calm?'':`translateY(${-p*160}px)`}
+// Имя с подписью едет вверх вместе со страницей и гаснет, проходя середину экрана
+function who(p){$('who').style.opacity=Math.max(0,Math.min(1,(NAME[1]-p)/(NAME[1]-NAME[0])))}
 
 // Без WebGL: неподвижный шар, который гаснет при прокрутке
 function flat(pts){
