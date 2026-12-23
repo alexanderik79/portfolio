@@ -22,7 +22,7 @@ nav a{text-decoration:none;font-weight:500;padding-block:10px}nav a:hover{text-d
 #lang button:hover{opacity:1}
 #lang button[aria-pressed="true"]{background:#f3eeec;color:#000;opacity:1}
 #who{display:grid;gap:12px;text-shadow:0 0 24px #000}
-#who h1,#who p{transition:color .35s}#who.fly h1,#who.fly p{color:transparent;transition:none}
+#who.fly{text-shadow:none}#who.fly h1,#who.fly p{color:transparent}
 #who p{max-width:30ch;font-size:clamp(18px,1.7vw,23px);line-height:1.35}
 
 /* Скилы: фон прозрачный, чтобы песок было видно за заголовком */
