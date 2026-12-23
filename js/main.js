@@ -1,38 +1,92 @@
-// Первый экран: туча символов кода кружит в воздухе, собирается во вращающийся шар и улетает песком при прокрутке
+// Первый экран: туча символов кода кружит в воздухе, собирается в шар-вихрь из строк кода и улетает песком при прокрутке
 {
 // ===== Что менять =====
-const COUNT=5200;   // сколько символов в шаре
+const SIZE=.052;    // размер буквы относительно радиуса шара (меньше = больше строк и букв)
+const GAP=1.7;      // расстояние между строками, в высотах буквы
+const FILL=[.4,.75];// какую часть круга занимает строка: от и до (остальное пусто, видно вихрь)
+const ARMS=7;       // строки начинаются вдоль стольких спиральных рукавов
+const TWIST=3.2;    // как сильно закручены рукава
+const ROWSPIN=.11;  // скорость, с которой строки бегут вокруг шара; у каждой строки своя
+const SHEAR=.55;    // насколько вихрь то закручивается, то раскручивается
+const LOOSE=350;    // сколько символов летает свободно внутри шара
 const T0=1.0;       // сколько секунд туча кружит, пока не сядет первый символ
-const SPREAD=2.4;   // за сколько секунд садятся все символы (сверху вниз)
+const SPREAD=2.6;   // за сколько секунд печатаются все строки (сверху вниз, слева направо)
 const FLY=1.6;      // сколько летит один символ от тучи до своего места
 const SPIN=.55;     // скорость вращения тучи
-const TURN=.16;     // скорость вращения шара, оборотов в радианах в секунду
+const TURN=.07;     // скорость вращения всего шара
 const MOUSE=.7;     // насколько шар поворачивается за мышкой
 const HALO=.55;     // сила свечения за шаром
-const CODE=`async function buildSphere(points, canvas) { const ctx = canvas.getContext("webgl"); for (let i = 0; i < points.length; i++) { const y = 1 - 2 * (i + 0.5) / points.length; const r = Math.sqrt(1 - y * y); const t = i * GOLDEN; points[i] = [Math.cos(t) * r, y, Math.sin(t) * r]; } return render(ctx, points); } class Neuron { constructor(weights, bias = 0) { this.w = weights; this.b = bias; } fire(input) { return Math.tanh(input.reduce((s, v, k) => s + v * this.w[k], this.b)); } } while (!done && epoch++ < 0xFFFF) { loss = train(layers, batch.next().value); if (loss < 1e-6) break; } public record Order(long id, List<Item> items) {} @GetMapping("/api/orders") List<Order> all() { return repo.findAll(); } SELECT * FROM cars WHERE price < $1; export default buildSphere; `;
+// Строки кода, которые бегут по шару: Java, HTML, JavaScript, CSS, SQL
+const LINES=[
+  '@RestController public class OrderController {',
+  '<section id="work"><h2 class="title">Projects</h2></section>',
+  'const res = await fetch(`/api/cars?limit=${n}`);',
+  'SELECT c.brand, c.price FROM cars c WHERE c.status = \'ACTIVE\' ORDER BY c.price LIMIT 20;',
+  'private final OrderService service;',
+  '.card { display: grid; gap: 14px; border-radius: 18px; }',
+  '@GetMapping("/api/orders/{id}") public Order get(@PathVariable long id) { return service.find(id); }',
+  '<a class="btn" href="https://menugram.com.ua">Open site</a>',
+  'export async function sendOrder(cart) { return api.post(\'/orders\', cart); }',
+  'public record Car(String brand, int price, Status status) {}',
+  '<img src="menu.webp" alt="Menu" loading="lazy">',
+  'bot.on(\'message\', ctx => ctx.reply(menu.render(ctx.from.language_code)));',
+  '@KafkaListener(topics = "orders") void onOrder(OrderEvent e) { notify(e); }',
+  'INSERT INTO orders (cafe_id, total) VALUES ($1, $2) RETURNING id;',
+  'const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);',
+  '<button type="submit" data-id="42">Order</button>',
+  'List<Car> cars = repo.findAll().stream().filter(Car::isActive).toList();',
+  '@media (max-width: 760px) { nav { flex-wrap: wrap; } }',
+  'useEffect(() => { load().then(setCars); }, []);',
+  '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"></head>',
+  '@SpringBootApplication public class App { public static void main(String[] args) { SpringApplication.run(App.class, args); } }',
+  'document.querySelectorAll(\'[data-i18n]\').forEach(el => el.textContent = t(el.dataset.i18n));',
+  'FROM eclipse-temurin:21-jre COPY build/libs/app.jar /app.jar',
+  'git commit -m "feat: telegram bot menu" && git push',
+];
 // ======================
 
 const $=i=>document.getElementById(i),cv=$('sand'),FONT='700 48px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const n=v=>v.toFixed(3);
 
+// Подсветка кода: 0 имя, 1 ключевое слово, 2 строка или число, 3 тег, тип, аннотация, 4 скобки и знаки
+const KW=/^(public|private|protected|final|static|void|class|record|interface|extends|return|new|this|const|let|var|async|await|function|export|import|default|if|else|for|while|try|catch|throw|SELECT|FROM|WHERE|ORDER|BY|LIMIT|INSERT|INTO|VALUES|RETURNING|COPY|git|display|gap)$/;
+function paint(line){
+  const out=[];
+  for(const m of line.matchAll(/<\/?[A-Za-z!][\w-]*|\/?>|"[^"]*"|'[^']*'|`[^`]*`|@[A-Za-z]\w*|[A-Za-z_$][\w$-]*|\d[\w.]*|\s+|./g)){
+    const w=m[0],c=/^(<|\/?>|@)/.test(w)?3:/^["'`\d]/.test(w)?2:/^[A-Za-z_$]/.test(w)?(KW.test(w)?1:/^[A-Z]/.test(w)?3:0):4;
+    for(const ch of w)out.push([ch,c]);
+  }
+  return out;
+}
+
 // Волна отрыва идёт сверху и слева, с рваным краем
 const WAVE=`float lift(vec2 u,float r){
   float n=.5+.25*sin(u.x*9.+u.y*13.)+.25*sin(u.x*23.-u.y*17.+2.);
   return .42*(.45*u.x+.55*u.y)+.13*n+.07*r;}
+float hash(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}
 `;
 const VS=`precision highp float;
-attribute vec4 a;  // точка на шаре x y z, время посадки
-attribute vec4 b;  // номер буквы, случайные r1 r2, вид: 0 буква, 1 песчинка
+attribute vec4 a;  // долгота, широта, радиус, время посадки
+attribute vec4 b;  // номер буквы, случайные r1 r2, вид: 0..4 подсветка кода, 5 свободный символ, -1 песчинка
 uniform vec2 uR,uCen,uRot;uniform float uRad,uT,uP,uTime,uD,uTail,uCalm,uSet;
 varying float vA,vK,vG,vRot;varying vec3 vC;
-${WAVE}void main(){
-  float r1=b.y,r2=b.z,H=uR.y,ta=uCalm>.5?0.:a.w;vK=b.w;
-  // Поворот шара: вокруг вертикали, потом наклон к зрителю
+${WAVE}
+// Точка на шаре → место на экране (xy) и глубина (z): поворот, наклон к зрителю, перспектива
+vec3 put(float lat,float lon,float r){
+  vec3 P=r*vec3(cos(lat)*cos(lon),sin(lat),cos(lat)*sin(lon));
   float cy=cos(uRot.x),sy=sin(uRot.x),cx=cos(uRot.y),sx=sin(uRot.y);
-  vec3 p=vec3(cy*a.x+sy*a.z,a.y,-sy*a.x+cy*a.z);p=vec3(p.x,cx*p.y-sx*p.z,sx*p.y+cx*p.z);
-  float per=3.2/(3.2-p.z),depth=.5+.5*p.z;
-  vec2 home=uCen+vec2(p.x,-p.y)*uRad*per;
+  vec3 p=vec3(cy*P.x+sy*P.z,P.y,-sy*P.x+cy*P.z);p=vec3(p.x,cx*p.y-sx*p.z,sx*p.y+cx*p.z);
+  return vec3(uCen+vec2(p.x,-p.y)*uRad*3.2/(3.2-p.z),p.z);
+}
+void main(){
+  float r1=b.y,r2=b.z,H=uR.y,ta=uCalm>.5?0.:a.w,cls=b.w,free=step(4.5,cls);vK=step(cls,-.5);
+  // Каждая строка бежит вокруг шара со своей скоростью, а вихрь то закручивается, то раскручивается
+  float move=uCalm>.5?0.:uTime*${n(ROWSPIN)}*(.55+.9*hash(vec2(a.y*31.7,a.z*7.3)))+${n(SHEAR)}*sin(uTime*.23)*a.y;
+  float lon=a.x+move;
+  vec3 h=put(a.y,lon,a.z);vec2 d=put(a.y,lon-.02,a.z).xy-h.xy;
+  float per=3.2/(3.2-h.z),depth=clamp(.5+.5*h.z,0.,1.);
+  vec2 home=h.xy;
   // Песок при прокрутке
   vec2 u=(home-uCen)/(uRad*2.)+.5;
   float l=uCalm>.5?0.:clamp((uP-lift(u,r1))/.40,0.,1.),e=pow(l,1.6);
@@ -43,14 +97,15 @@ ${WAVE}void main(){
   vec2 pos=home+(wind+curl)*H;
   float born=step(ta,uT),flash=uCalm>.5?0.:born*(1.-clamp((uT-ta)/uTail,0.,1.));
   float fade=1.-smoothstep(.5,1.,l);
-  // Цвет: тёплые и холодные полосы бегут по шару, задняя сторона тусклее
-  float band=.5+.5*sin(a.y*2.4+a.x*1.4-a.z*.8+uTime*.45);
-  vec3 col=r1>.94?vec3(1.,.97,.95):mix(vec3(.38,.56,1.),vec3(1.,.64,.52),band);
-  col*=mix(.13,1.,pow(depth,1.6))*mix(.45,1.,smoothstep(0.,.55,abs(p.z)));
-  float s=uRad*.058*per*(.8+.4*r2);
-  vRot=(r1-.5)*14.*e;
-  // Часть символов всё время меняется, как бегущий код
-  vG=b.x;if(r2>.86&&uCalm<.5)vG=mod(b.x+floor(uTime*(1.+3.*r1)+r2*50.)*7.,uSet);
+  // Цвет: подсветка кода, слегка смешанная с тёплыми и холодными полосами; задняя сторона тусклее
+  vec3 syn=cls<.5?vec3(.88,.87,.96):cls<1.5?vec3(1.,.6,.48):cls<2.5?vec3(.82,.62,1.):cls<3.5?vec3(.45,.66,1.):cls<4.5?vec3(.52,.56,.74):vec3(.6,.66,.95);
+  float band=.5+.5*sin(a.y*2.4+lon*1.4+uTime*.45);
+  vec3 col=mix(syn,mix(vec3(.38,.56,1.),vec3(1.,.64,.52),band),.2)*mix(.1,1.,pow(depth,1.5))*mix(1.,.5,free);
+  float s=uRad*${n(SIZE)}*per*mix(1.,.85,free);
+  // Буква стоит вдоль своей строки; свободные чуть наклонены
+  vRot=free>.5?(r1-.5)*.8:-atan(d.y,d.x);vRot+=(r1-.5)*14.*e;
+  // Свободные символы всё время меняются, как бегущий код
+  vG=b.x;if(free>.5&&uCalm<.5)vG=mod(b.x+floor(uTime*(1.+3.*r1)+r2*50.)*7.,uSet);
   if(vK<.5){
     s*=mix(1.,r1>.94?2.4:.8,smoothstep(.05,.8,l));
     vC=mix(col,vec3(1.),flash*.8)*(1.+.35*smoothstep(0.,.3,l));
@@ -65,8 +120,8 @@ ${WAVE}void main(){
       vec2 sw=uCen+vec2(cos(th)*1.3,sin(th)*.42)*rad+vec2(0.,(r1-.5)*.35*M+sin(uT*1.3+r2*40.)*.03*M);
       pos=mix(sw,pos,g);
       s=mix(uRad*.07*mix(1.,2.4,d2)*(.75+.5*r1),s,g);
-      vRot=(1.-g)*((r2-.5)*5.+sin(uT*(.6+r1)+r1*17.)*1.3);
-      vC=mix(mix(vec3(.38,.56,1.),vec3(1.,.64,.52),r2)*.9,vC,g);
+      vRot=mix((r2-.5)*5.+sin(uT*(.6+r1)+r1*17.)*1.3,vRot,g);
+      vC=mix(syn*.9,vC,g);
       vA=smoothstep(0.,.9,uT)*mix(mix(.3,.75,d2),1.,g*g)*fade;
     }
   }else{
@@ -102,13 +157,26 @@ void main(){
 
 Promise.race([document.fonts.load(FONT,'abc{}'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(start);
 
-// Точки на шаре по спирали Фибоначчи: ровно и без скоплений у полюсов
+// Раскладка: строки кода идут по широтам шара, начала строк лежат на спиральных рукавах
 function sphere(){
-  const code=[...CODE].filter(c=>c!==' '),set=[...new Set(code)],pts=[];
-  for(let i=0;i<COUNT;i++){
-    const y=1-2*(i+.5)/COUNT,r=Math.sqrt(1-y*y),t=i*2.39996;
-    pts.push({x:Math.cos(t)*r,y,z:Math.sin(t)*r,id:set.indexOf(code[i%code.length]),ch:code[i%code.length]});
+  const rnd=Math.random,stream=LINES.flatMap(l=>[...paint(l),[' ',0],[' ',0],[' ',0]]),pts=[];
+  const set=[...new Set(stream.map(c=>c[0]).filter(c=>c!==' '))],ADV=SIZE*.53,TOP=1.3;
+  let at=0;
+  for(let lat=TOP,row=0;lat>=-TOP-1e-6;lat-=SIZE*GAP,row++){
+    const cl=Math.cos(lat),len=Math.floor(2*Math.PI*cl/ADV*(FILL[0]+(FILL[1]-FILL[0])*rnd()));
+    const start=(row%ARMS)/ARMS*6.2832+TWIST*lat+rnd()*.3;
+    for(let k=0;k<len;k++){
+      const [ch,cls]=stream[at++%stream.length];if(ch===' ')continue;
+      // Строки «печатаются» сверху вниз и слева направо
+      pts.push({lon:start-k*ADV/cl,lat,rad:1,ch,cls,ta:T0+SPREAD*Math.min(1,.62*(TOP-lat)/(2*TOP)+.38*k/len)});
+    }
   }
+  const solid=stream.filter(c=>c[0]!==' ');
+  for(let j=0;j<LOOSE;j++){
+    const [ch]=solid[Math.floor(rnd()*solid.length)];
+    pts.push({lon:rnd()*6.2832,lat:Math.asin(rnd()*2-1)*.9,rad:.35+.55*Math.cbrt(rnd()),ch,cls:5,ta:T0+SPREAD*rnd()});
+  }
+  pts.forEach(o=>o.id=set.indexOf(o.ch));
   return{set,pts};
 }
 
@@ -124,9 +192,8 @@ function start(){
 
   const A=[],B=[],rnd=Math.random;
   for(const o of pts){
-    const ta=T0+SPREAD*Math.min(1,.5*rnd()+.55*(1-o.y)/2);
-    A.push(o.x,o.y,o.z,ta);B.push(o.id,rnd(),rnd(),0);
-    A.push(o.x,o.y,o.z,ta);B.push(0,rnd(),rnd(),1);
+    A.push(o.lon,o.lat,o.rad,o.ta);B.push(o.id,rnd(),rnd(),o.cls);
+    A.push(o.lon,o.lat,o.rad,o.ta);B.push(0,rnd(),rnd(),-1);
   }
   const N=A.length/4,END=T0+SPREAD+.6;
   let dots,back,ready=false;
@@ -159,7 +226,7 @@ function start(){
   let clock=calm?1e6:0,p=scrollP(),last=0,shown=true;if(p>.02)clock=1e6;
   function frame(now){
     requestAnimationFrame(frame);
-    const dt=Math.min(.05,(now-last)/1000);last=now;if(!ready)return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;if(!ready)return;
     const goal=scrollP();
     // Если листают раньше времени, туча собирается быстрее
     if(clock<END)clock+=dt*(goal>.02?6:1);
@@ -188,14 +255,17 @@ function who(p){const o=Math.max(0,1-p*4);$('who').style.opacity=o;$('who').styl
 // Без WebGL: неподвижный шар, который гаснет при прокрутке
 function flat(pts){
   const d=Math.min(devicePixelRatio||1,2),g=cv.getContext('2d'),c=Math.cos(.32),s=Math.sin(.32);
+  const COL=['#e1def5','#ff9a7a','#d19eff','#73a8ff','#858fbd','#99a8f2'];
   const draw=()=>{
     const w=cv.clientWidth,h=cv.clientHeight,b=ballBox(w,h);cv.width=w*d;cv.height=h*d;g.scale(d,d);
     g.textAlign='center';g.textBaseline='middle';
-    pts.map(o=>({o,y:c*o.y-s*o.z,z:s*o.y+c*o.z})).sort((a,b)=>a.z-b.z).forEach(({o,y,z})=>{
-      const per=3.2/(3.2-z),dep=.5+.5*z;
-      g.font=FONT.replace('48px',b.r*.058*per+'px');g.fillStyle=`rgba(${o.y>0?'150,180,255':'255,170,150'},${.13+.87*dep**1.6})`;
-      g.fillText(o.ch,b.x+o.x*b.r*per,b.y-y*b.r*per);
-    });
+    pts.map(o=>{const X=o.rad*Math.cos(o.lat)*Math.cos(o.lon),Y=o.rad*Math.sin(o.lat),Z=o.rad*Math.cos(o.lat)*Math.sin(o.lon);return{o,x:X,y:c*Y-s*Z,z:s*Y+c*Z}})
+      .sort((a,b)=>a.z-b.z).forEach(({o,x,y,z})=>{
+        const per=3.2/(3.2-z),dep=Math.max(0,Math.min(1,.5+.5*z));
+        g.font=FONT.replace('48px',b.r*SIZE*per+'px');g.fillStyle=COL[o.cls];g.globalAlpha=Math.max(.08,dep**1.5);
+        g.fillText(o.ch,b.x+x*b.r*per,b.y-y*b.r*per);
+      });
+    g.globalAlpha=1;
   };
   const ro=new ResizeObserver(draw);ro.observe(cv);
   const sc=()=>{const p=scrollP();cv.style.opacity=1-p;who(p)};addEventListener('scroll',sc,{passive:true});sc();

@@ -5,7 +5,7 @@
 - `index.html` — разметка, ссылки, навыки, проекты
 - `js/i18n.js` — все тексты на четырёх языках (uk, en, nl, pl); язык можно задать ссылкой `?lang=nl`
 - `css/style.css` — цвета и расположение; цвета проектов в строке `#schoorsteen{--bg…`
-- `js/main.js` — анимация шара из кода; вверху `COUNT`, `T0`, `SPREAD`, `FLY`, `SPIN`, `TURN`, `MOUSE`, `HALO` и текст кода `CODE`
+- `js/main.js` — анимация шара-вихря из строк кода; вверху настройки (`SIZE`, `GAP`, `FILL`, `ARMS`, `TWIST`, `ROWSPIN`, `SHEAR`, `LOOSE`, `TURN`, `MOUSE`, `HALO`) и сами строки кода `LINES`
 - `img/` — снимки проектов; `img/og.jpg` — картинка превью ссылки (1200×630)
 - `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — значок сайта
 - Адрес сайта для превью прописан в `index.html` в тегах `og:`; если домен поменяется, замените его там
