@@ -50,14 +50,13 @@ nav a{text-decoration:none;font-weight:500;padding-block:10px}nav a:hover{text-d
 .logo b{color:#fb8a3c}.logo svg{width:1.25em;flex:none}.logo i{font-style:normal;display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:.35em;background:#6d4aff}
 .case p{margin-top:22px;font-size:16px;color:#f1e9ea;max-width:52ch}
 .case .big{font-size:17px}.big b{font-size:44px;line-height:1;letter-spacing:-.02em;margin-right:6px;color:#fb8a3c}
-/* Роль и стек проекта */
-.case .role{margin-top:20px;font-size:14px;font-weight:500;color:#fff}.case .role::before{content:"// ";opacity:.6}
-.stack{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+/* Стек проекта */
+.stack{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
 .stack li{padding:5px 10px;border-radius:8px;background:#ffffff1f;font-size:13px;line-height:1.35;letter-spacing:-.02em}
 .wide .stack{justify-content:center;max-width:720px}
 /* Символы, летящие в описание (js/text.js): пока они летят, сам текст прозрачный */
 .cloud{position:absolute;left:0;width:100%;z-index:3;pointer-events:none}
-.swarm p,.swarm p *,.swarm .role::before,.swarm .stack li{color:transparent!important}.swarm .stack li{background:none}
+.swarm p,.swarm p *,.swarm .stack li{color:transparent!important}.swarm .stack li{background:none}
 .landed .stack li{transition:background .5s}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .go a{padding:12px 20px;border-radius:12px;border:1px solid #ffffff66;text-decoration:none;font-weight:500}
